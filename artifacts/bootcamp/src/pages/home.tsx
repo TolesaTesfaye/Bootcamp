@@ -10,8 +10,8 @@ import { getUserId } from "@/lib/user";
 import { formatDuration } from "@/lib/format";
 import { Link } from "wouter";
 import { Layout } from "@/components/layout";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Users,
@@ -21,16 +21,30 @@ import {
   ChevronRight,
   GraduationCap,
   Layers,
+  Search,
+  SlidersHorizontal,
+  X,
 } from "lucide-react";
+import { useState, useMemo } from "react";
 
 const LEVEL_COLORS: Record<string, string> = {
-  Beginner: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  Intermediate: "bg-amber-100 text-amber-700 border-amber-200",
-  Advanced: "bg-rose-100 text-rose-700 border-rose-200",
+  Beginner: "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800",
+  Intermediate: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800",
+  Advanced: "bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-400 dark:border-rose-800",
 };
+
+const LEVELS = ["All", "Beginner", "Intermediate", "Advanced"];
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest" },
+  { value: "popular", label: "Most Popular" },
+  { value: "lessons", label: "Most Lessons" },
+];
 
 export default function Home() {
   const userId = getUserId();
+  const [search, setSearch] = useState("");
+  const [levelFilter, setLevelFilter] = useState("All");
+  const [sort, setSort] = useState("newest");
 
   const { data: courses, isLoading: isLoadingCourses } = useListCourses({
     query: { queryKey: getListCoursesQueryKey() },
@@ -45,11 +59,39 @@ export default function Home() {
     { query: { enabled: !!userId, queryKey: getListEnrollmentsQueryKey({ userId }) } }
   );
 
-  const publishedCourses = courses?.filter((c) => c.published) || [];
   const enrolledIds = new Set(enrollments?.map((e) => e.courseId) || []);
+
+  const filteredCourses = useMemo(() => {
+    let result = (courses || []).filter((c) => c.published);
+
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      result = result.filter(
+        (c) =>
+          c.title.toLowerCase().includes(q) ||
+          c.instructor.toLowerCase().includes(q) ||
+          c.description.toLowerCase().includes(q)
+      );
+    }
+
+    if (levelFilter !== "All") {
+      result = result.filter((c) => c.level === levelFilter);
+    }
+
+    if (sort === "popular") {
+      result = [...result].sort((a, b) => (b.enrollmentCount ?? 0) - (a.enrollmentCount ?? 0));
+    } else if (sort === "lessons") {
+      result = [...result].sort((a, b) => (b.totalLessons ?? 0) - (a.totalLessons ?? 0));
+    }
+
+    return result;
+  }, [courses, search, levelFilter, sort]);
+
+  const hasFilters = search.trim() || levelFilter !== "All";
 
   return (
     <Layout>
+      {/* Hero */}
       <section className="hero-gradient text-white">
         <div className="container px-4 md:px-6 py-16 md:py-24">
           <div className="max-w-3xl">
@@ -77,17 +119,17 @@ export default function Home() {
               ) : (
                 <>
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl font-bold text-white">{summary?.totalEnrollments ?? 0}</span>
+                    <span className="text-2xl font-bold">{summary?.totalEnrollments ?? 0}</span>
                     <span className="text-white/60 text-sm flex items-center gap-1"><Users className="h-4 w-4" /> Enrollments</span>
                   </div>
                   <div className="h-4 w-px bg-white/20" />
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl font-bold text-white">{summary?.totalCourses ?? 0}</span>
+                    <span className="text-2xl font-bold">{summary?.totalCourses ?? 0}</span>
                     <span className="text-white/60 text-sm flex items-center gap-1"><BookOpen className="h-4 w-4" /> Courses</span>
                   </div>
                   <div className="h-4 w-px bg-white/20" />
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl font-bold text-white">{summary?.totalLessons ?? 0}</span>
+                    <span className="text-2xl font-bold">{summary?.totalLessons ?? 0}</span>
                     <span className="text-white/60 text-sm flex items-center gap-1"><PlayCircle className="h-4 w-4" /> Lessons</span>
                   </div>
                 </>
@@ -96,26 +138,85 @@ export default function Home() {
 
             <a href="#courses">
               <Button size="lg" className="gap-2 text-base font-semibold shadow-lg shadow-primary/30">
-                Browse Courses
-                <ChevronRight className="h-4 w-4" />
+                Browse Courses <ChevronRight className="h-4 w-4" />
               </Button>
             </a>
           </div>
         </div>
       </section>
 
+      {/* Course section */}
       <section id="courses" className="container px-4 md:px-6 py-12 md:py-16">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
             <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Available Courses</h2>
             <p className="text-muted-foreground mt-1">Pick a course and start learning today.</p>
           </div>
-          {publishedCourses.length > 0 && (
-            <span className="text-sm text-muted-foreground font-medium hidden sm:block">
-              {publishedCourses.length} course{publishedCourses.length !== 1 ? "s" : ""}
-            </span>
-          )}
         </div>
+
+        {/* Search + Filter bar */}
+        <div className="flex flex-col sm:flex-row gap-3 mb-6">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search courses, instructors..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9 pr-9"
+            />
+            {search && (
+              <button
+                onClick={() => setSearch("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex gap-2">
+            <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
+              {LEVELS.map((lvl) => (
+                <button
+                  key={lvl}
+                  onClick={() => setLevelFilter(lvl)}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    levelFilter === lvl
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {lvl}
+                </button>
+              ))}
+            </div>
+
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="rounded-lg border border-input bg-background px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              {SORT_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {hasFilters && (
+          <div className="flex items-center gap-2 mb-4 text-sm text-muted-foreground">
+            <SlidersHorizontal className="h-4 w-4" />
+            Showing {filteredCourses.length} result{filteredCourses.length !== 1 ? "s" : ""}
+            {search && <span>for "<strong className="text-foreground">{search}</strong>"</span>}
+            {levelFilter !== "All" && <span>· <strong className="text-foreground">{levelFilter}</strong></span>}
+            <button
+              onClick={() => { setSearch(""); setLevelFilter("All"); }}
+              className="ml-1 text-primary hover:underline font-medium"
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
 
         {isLoadingCourses ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -131,22 +232,32 @@ export default function Home() {
               </div>
             ))}
           </div>
-        ) : publishedCourses.length === 0 ? (
+        ) : filteredCourses.length === 0 ? (
           <div className="text-center py-20 border-2 border-dashed rounded-2xl bg-muted/20">
             <div className="flex justify-center mb-4">
               <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center">
-                <GraduationCap className="h-8 w-8 text-muted-foreground" />
+                {hasFilters ? <Search className="h-8 w-8 text-muted-foreground" /> : <GraduationCap className="h-8 w-8 text-muted-foreground" />}
               </div>
             </div>
-            <h3 className="font-semibold text-lg mb-1">No courses yet</h3>
-            <p className="text-muted-foreground text-sm mb-4">Check back soon or add one via the admin panel.</p>
-            <Link href="/admin">
-              <Button variant="outline" size="sm">Go to Admin</Button>
-            </Link>
+            <h3 className="font-semibold text-lg mb-1">
+              {hasFilters ? "No matching courses" : "No courses yet"}
+            </h3>
+            <p className="text-muted-foreground text-sm mb-4">
+              {hasFilters ? "Try adjusting your search or filters." : "Check back soon or add one via the admin panel."}
+            </p>
+            {hasFilters ? (
+              <Button variant="outline" size="sm" onClick={() => { setSearch(""); setLevelFilter("All"); }}>
+                Clear filters
+              </Button>
+            ) : (
+              <Link href="/admin">
+                <Button variant="outline" size="sm">Go to Admin</Button>
+              </Link>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {publishedCourses.map((course) => {
+            {filteredCourses.map((course) => {
               const isEnrolled = enrolledIds.has(course.id);
               const levelColor = LEVEL_COLORS[course.level] || "bg-secondary text-secondary-foreground border-secondary";
 

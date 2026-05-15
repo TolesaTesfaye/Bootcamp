@@ -1,0 +1,142 @@
+Build a modern online coding bootcamp platform using React + Next.js frontend and Supabase backend.
+
+Main goal:
+
+* The platform should use unlisted YouTube videos as the course storage system.
+* Students can watch embedded YouTube lessons directly inside the platform.
+* Clean modern UI similar to Udemy, Coursera, and modern SaaS products.
+* Mobile responsive and fast.
+
+Core Features:
+
+1. Authentication
+
+* Email/password signup and login
+* Google login
+* Student dashboard
+* Admin dashboard
+
+2. Course System
+
+* Create bootcamp courses
+* Add modules and lessons
+* Each lesson contains:
+
+  * title
+  * description
+  * embedded unlisted YouTube video URL
+  * downloadable resources
+  * coding assignments
+* Progress tracking
+* Mark lesson complete
+
+3. Video Integration
+
+* Support YouTube unlisted video embedding
+* Prevent direct video URL exposure as much as possible
+* Autoplay next lesson
+* Save watch progress
+* Custom video player UI
+
+4. Coding Practice
+
+* Embedded code editor using Monaco Editor
+* Practice exercises
+* JavaScript, Python, HTML/CSS support
+* Show expected output
+* Auto-save code
+
+5. Modern UI/UX
+
+* Dark/light mode
+* Glassmorphism modern design
+* Smooth animations
+* Sidebar navigation
+* Course cards
+* Progress bars
+* Modern typography
+* Responsive layout
+
+6. Admin Features
+
+* Create/edit/delete courses
+* Upload thumbnail images
+* Add YouTube unlisted links
+* Manage students
+* Analytics dashboard
+* Track student completion
+
+7. Community Features
+
+* Course comments
+* Discussion section
+* Student profiles
+* Achievement badges
+* Certificates after completion
+
+8. Payment System
+
+* Stripe integration
+* Monthly subscription
+* One-time course purchase
+* Coupon codes
+
+9. Tech Stack
+   Frontend:
+
+* Next.js
+* TypeScript
+* Tailwind CSS
+* Framer Motion
+* Shadcn UI
+
+Backend:
+
+* Supabase
+* PostgreSQL
+* Supabase Auth
+* Supabase Storage
+
+10. Extra Features
+
+* SEO optimized
+* Fast loading
+* PWA support
+* Email notifications
+* Search functionality
+* Bookmark lessons
+* Continue watching feature
+
+Generate:
+
+* Full folder structure
+* Database schema
+* API architecture
+* Responsive pages
+* Production-ready code
+* Environment variable setup
+* Deployment instructions
+
+Also generate:
+
+* Landing page
+* Pricing page
+* Student dashboard
+* Video lesson page
+* Admin CMS panel
+
+Design style:
+
+* Modern startup aesthetic
+* Minimal but premium
+* Similar quality to Linear, Notion, and Stripe UI
+* Smooth micro interactions
+* Beautiful gradients and cards
+
+Important:
+
+* Code should be scalable and clean
+* Use reusable components
+* Follow best practices
+* Include comments and setup instructions
+* Optimize for performance and security

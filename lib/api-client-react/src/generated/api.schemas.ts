@@ -150,6 +150,21 @@ export interface LessonProgressInput {
   lessonId: number;
 }
 
+export interface LessonComment {
+  id: number;
+  lessonId: number;
+  userId: string;
+  displayName: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface LessonCommentInput {
+  userId: string;
+  displayName?: string;
+  content: string;
+}
+
 export type ListEnrollmentsParams = {
 userId: string;
 };

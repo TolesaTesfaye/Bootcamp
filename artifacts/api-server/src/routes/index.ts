@@ -5,6 +5,7 @@ import modulesRouter from "./modules";
 import lessonsRouter from "./lessons";
 import enrollmentsRouter from "./enrollments";
 import progressRouter from "./progress";
+import commentsRouter from "./comments";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(modulesRouter);
 router.use(lessonsRouter);
 router.use(enrollmentsRouter);
 router.use(progressRouter);
+router.use(commentsRouter);
 
 export default router;

@@ -17,6 +17,8 @@ export * from './enrollmentSummary';
 export * from './getUserProgressParams';
 export * from './healthStatus';
 export * from './lesson';
+export * from './lessonComment';
+export * from './lessonCommentInput';
 export * from './lessonInput';
 export * from './lessonProgress';
 export * from './lessonProgressInput';

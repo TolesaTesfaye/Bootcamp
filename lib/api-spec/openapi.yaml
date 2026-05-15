@@ -19,6 +19,8 @@ tags:
     description: Enrollment management
   - name: progress
     description: Progress tracking
+  - name: comments
+    description: Progress tracking
 paths:
   /healthz:
     get:
@@ -323,6 +325,65 @@ paths:
               schema:
                 $ref: "#/components/schemas/EnrollmentSummary"
 
+  /lessons/{id}/comments:
+    get:
+      operationId: listLessonComments
+      tags: [comments]
+      summary: List comments for a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LessonComment"
+    post:
+      operationId: createLessonComment
+      tags: [comments]
+      summary: Post a comment on a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonCommentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonComment"
+
+  /comments/{id}:
+    delete:
+      operationId: deleteLessonComment
+      tags: [comments]
+      summary: Delete a comment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
   /progress:
     get:
       operationId: getUserProgress
@@ -624,3 +685,31 @@ components:
           type: string
         lessonId:
           type: integer
+
+    LessonComment:
+      type: object
+      required: [id, lessonId, userId, displayName, content, createdAt]
+      properties:
+        id:
+          type: integer
+        lessonId:
+          type: integer
+        userId:
+          type: string
+        displayName:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+
+    LessonCommentInput:
+      type: object
+      required: [userId, content]
+      properties:
+        userId:
+          type: string
+        displayName:
+          type: string
+        content:
+          type: string

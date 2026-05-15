@@ -31,6 +31,8 @@ import type {
   GetUserProgressParams,
   HealthStatus,
   Lesson,
+  LessonComment,
+  LessonCommentInput,
   LessonInput,
   LessonProgress,
   LessonProgressInput,
@@ -1308,6 +1310,225 @@ export function useGetEnrollmentSummary<TData = Awaited<ReturnType<typeof getEnr
 
 
 
+
+export const getListLessonCommentsUrl = (id: number,) => {
+
+
+
+
+  return `/api/lessons/${id}/comments`
+}
+
+/**
+ * @summary List comments for a lesson
+ */
+export const listLessonComments = async (id: number, options?: RequestInit): Promise<LessonComment[]> => {
+
+  return customFetch<LessonComment[]>(getListLessonCommentsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLessonCommentsQueryKey = (id: number,) => {
+    return [
+    `/api/lessons/${id}/comments`
+    ] as const;
+    }
+
+
+export const getListLessonCommentsQueryOptions = <TData = Awaited<ReturnType<typeof listLessonComments>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLessonComments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLessonCommentsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLessonComments>>> = ({ signal }) => listLessonComments(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLessonComments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListLessonCommentsQueryResult = NonNullable<Awaited<ReturnType<typeof listLessonComments>>>
+export type ListLessonCommentsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List comments for a lesson
+ */
+
+export function useListLessonComments<TData = Awaited<ReturnType<typeof listLessonComments>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLessonComments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListLessonCommentsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateLessonCommentUrl = (id: number,) => {
+
+
+
+
+  return `/api/lessons/${id}/comments`
+}
+
+/**
+ * @summary Post a comment on a lesson
+ */
+export const createLessonComment = async (id: number,
+    lessonCommentInput: LessonCommentInput, options?: RequestInit): Promise<LessonComment> => {
+
+  return customFetch<LessonComment>(getCreateLessonCommentUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      lessonCommentInput,)
+  }
+);}
+
+
+
+
+export const getCreateLessonCommentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLessonComment>>, TError,{id: number;data: BodyType<LessonCommentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createLessonComment>>, TError,{id: number;data: BodyType<LessonCommentInput>}, TContext> => {
+
+const mutationKey = ['createLessonComment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createLessonComment>>, {id: number;data: BodyType<LessonCommentInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createLessonComment(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateLessonCommentMutationResult = NonNullable<Awaited<ReturnType<typeof createLessonComment>>>
+    export type CreateLessonCommentMutationBody = BodyType<LessonCommentInput>
+    export type CreateLessonCommentMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Post a comment on a lesson
+ */
+export const useCreateLessonComment = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLessonComment>>, TError,{id: number;data: BodyType<LessonCommentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createLessonComment>>,
+        TError,
+        {id: number;data: BodyType<LessonCommentInput>},
+        TContext
+      > => {
+      return useMutation(getCreateLessonCommentMutationOptions(options));
+    }
+
+export const getDeleteLessonCommentUrl = (id: number,) => {
+
+
+
+
+  return `/api/comments/${id}`
+}
+
+/**
+ * @summary Delete a comment
+ */
+export const deleteLessonComment = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteLessonCommentUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteLessonCommentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLessonComment>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteLessonComment>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteLessonComment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteLessonComment>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteLessonComment(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteLessonCommentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLessonComment>>>
+
+    export type DeleteLessonCommentMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a comment
+ */
+export const useDeleteLessonComment = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLessonComment>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteLessonComment>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteLessonCommentMutationOptions(options));
+    }
 
 export const getGetUserProgressUrl = (params: GetUserProgressParams,) => {
   const normalizedParams = new URLSearchParams();

@@ -284,6 +284,46 @@ export const GetEnrollmentSummaryResponse = zod.object({
 
 
 /**
+ * @summary List comments for a lesson
+ */
+export const ListLessonCommentsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListLessonCommentsResponseItem = zod.object({
+  "id": zod.number(),
+  "lessonId": zod.number(),
+  "userId": zod.string(),
+  "displayName": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListLessonCommentsResponse = zod.array(ListLessonCommentsResponseItem)
+
+
+/**
+ * @summary Post a comment on a lesson
+ */
+export const CreateLessonCommentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const CreateLessonCommentBody = zod.object({
+  "userId": zod.string(),
+  "displayName": zod.string().optional(),
+  "content": zod.string()
+})
+
+
+/**
+ * @summary Delete a comment
+ */
+export const DeleteLessonCommentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Get progress for a user across all lessons
  */
 export const GetUserProgressQueryParams = zod.object({

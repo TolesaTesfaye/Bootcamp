@@ -28,6 +28,10 @@ export const lessonsTable = pgTable("lessons", {
   youtubeVideoId: text("youtube_video_id").notNull(),
   durationSeconds: integer("duration_seconds"),
   order: integer("order").notNull().default(0),
+  codeExercise: text("code_exercise"),
+  codeLanguage: text("code_language").notNull().default("javascript"),
+  expectedOutput: text("expected_output"),
+  resources: text("resources"),
 });
 
 export const enrollmentsTable = pgTable("enrollments", {
@@ -44,11 +48,21 @@ export const lessonProgressTable = pgTable("lesson_progress", {
   completedAt: timestamp("completed_at").notNull().defaultNow(),
 });
 
+export const lessonCommentsTable = pgTable("lesson_comments", {
+  id: serial("id").primaryKey(),
+  lessonId: integer("lesson_id").notNull().references(() => lessonsTable.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull(),
+  displayName: text("display_name").notNull().default("Student"),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const insertCourseSchema = createInsertSchema(coursesTable).omit({ id: true, createdAt: true });
 export const insertModuleSchema = createInsertSchema(modulesTable).omit({ id: true });
 export const insertLessonSchema = createInsertSchema(lessonsTable).omit({ id: true });
 export const insertEnrollmentSchema = createInsertSchema(enrollmentsTable).omit({ id: true, enrolledAt: true });
 export const insertLessonProgressSchema = createInsertSchema(lessonProgressTable).omit({ id: true, completedAt: true });
+export const insertLessonCommentSchema = createInsertSchema(lessonCommentsTable).omit({ id: true, createdAt: true });
 
 export type Course = typeof coursesTable.$inferSelect;
 export type InsertCourse = z.infer<typeof insertCourseSchema>;
@@ -60,3 +74,5 @@ export type Enrollment = typeof enrollmentsTable.$inferSelect;
 export type InsertEnrollment = z.infer<typeof insertEnrollmentSchema>;
 export type LessonProgress = typeof lessonProgressTable.$inferSelect;
 export type InsertLessonProgress = z.infer<typeof insertLessonProgressSchema>;
+export type LessonComment = typeof lessonCommentsTable.$inferSelect;
+export type InsertLessonComment = z.infer<typeof insertLessonCommentSchema>;

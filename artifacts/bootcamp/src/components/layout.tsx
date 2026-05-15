@@ -1,15 +1,13 @@
 import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, ShieldCheck, Menu, X, GraduationCap } from "lucide-react";
+import { GraduationCap, Menu, X, ShieldCheck, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTheme } from "@/lib/theme";
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const navLinks = [
-    { href: "/", label: "Catalog" },
-  ];
+  const { theme, toggle } = useTheme();
 
   const isActive = (href: string) => {
     if (href === "/") return location === "/" || (location.startsWith("/courses") && !location.startsWith("/admin"));
@@ -30,25 +28,29 @@ export function Layout({ children }: { children: ReactNode }) {
           </Link>
 
           <nav className="hidden md:flex flex-1 items-center gap-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`relative px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                  isActive(link.href)
-                    ? "text-foreground bg-muted"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                }`}
-              >
-                {link.label}
-                {isActive(link.href) && (
-                  <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary rounded-full" />
-                )}
-              </Link>
-            ))}
+            <Link
+              href="/"
+              className={`relative px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+                isActive("/")
+                  ? "text-foreground bg-muted"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              }`}
+            >
+              Catalog
+              {isActive("/") && (
+                <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary rounded-full" />
+              )}
+            </Link>
           </nav>
 
-          <div className="hidden md:flex items-center gap-3 ml-auto">
+          <div className="hidden md:flex items-center gap-2 ml-auto">
+            <button
+              onClick={toggle}
+              className="p-2 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+              aria-label="Toggle theme"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             <Link href="/admin">
               <Button
                 variant={location.startsWith("/admin") ? "default" : "outline"}
@@ -61,32 +63,38 @@ export function Layout({ children }: { children: ReactNode }) {
             </Link>
           </div>
 
-          <button
-            className="ml-auto md:hidden p-2 rounded-md hover:bg-muted transition-colors"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div className="flex items-center gap-2 ml-auto md:hidden">
+            <button
+              onClick={toggle}
+              className="p-2 rounded-md hover:bg-muted transition-colors text-muted-foreground"
+              aria-label="Toggle theme"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
+              className="p-2 rounded-md hover:bg-muted transition-colors"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (
           <div className="md:hidden border-t border-border/60 bg-background animate-fade-in">
             <nav className="container flex flex-col gap-1 px-4 py-3">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2.5 text-sm font-medium rounded-md transition-colors ${
-                    isActive(link.href)
-                      ? "text-foreground bg-muted"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              <Link
+                href="/"
+                onClick={() => setMobileOpen(false)}
+                className={`px-3 py-2.5 text-sm font-medium rounded-md transition-colors ${
+                  isActive("/")
+                    ? "text-foreground bg-muted"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                }`}
+              >
+                Catalog
+              </Link>
               <Link
                 href="/admin"
                 onClick={() => setMobileOpen(false)}
