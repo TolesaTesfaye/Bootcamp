@@ -3,19 +3,29 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-
 import Home from "@/pages/home";
+import CourseDetail from "@/pages/course-detail";
+import Learn from "@/pages/learn";
+import Admin from "@/pages/admin";
+import AdminCourse from "@/pages/admin-course";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+    },
+  },
+});
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      {/* <Route path="/courses/:id" component={CourseDetail} />
       <Route path="/courses/:id/learn" component={Learn} />
+      <Route path="/courses/:id" component={CourseDetail} />
+      <Route path="/admin/courses/:id" component={AdminCourse} />
       <Route path="/admin" component={Admin} />
-      <Route path="/admin/courses/:id" component={AdminCourse} /> */}
       <Route component={NotFound} />
     </Switch>
   );
