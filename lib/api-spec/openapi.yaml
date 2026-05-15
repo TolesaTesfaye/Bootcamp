@@ -1,22 +1,30 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Bootcamp platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: courses
+    description: Course management
+  - name: modules
+    description: Module management
+  - name: lessons
+    description: Lesson management
+  - name: enrollments
+    description: Enrollment management
+  - name: progress
+    description: Progress tracking
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +32,595 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /courses:
+    get:
+      operationId: listCourses
+      tags: [courses]
+      summary: List all courses
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+    post:
+      operationId: createCourse
+      tags: [courses]
+      summary: Create a course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /courses/{id}:
+    get:
+      operationId: getCourse
+      tags: [courses]
+      summary: Get course with modules and lessons
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseDetail"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateCourse
+      tags: [courses]
+      summary: Update a course
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+    delete:
+      operationId: deleteCourse
+      tags: [courses]
+      summary: Delete a course
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /courses/{id}/stats:
+    get:
+      operationId: getCourseStats
+      tags: [courses]
+      summary: Get course stats
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseStats"
+
+  /modules:
+    post:
+      operationId: createModule
+      tags: [modules]
+      summary: Create a module
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModuleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Module"
+
+  /modules/{id}:
+    patch:
+      operationId: updateModule
+      tags: [modules]
+      summary: Update a module
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModuleUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Module"
+    delete:
+      operationId: deleteModule
+      tags: [modules]
+      summary: Delete a module
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /lessons:
+    post:
+      operationId: createLesson
+      tags: [lessons]
+      summary: Create a lesson with YouTube video
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+
+  /lessons/{id}:
+    get:
+      operationId: getLesson
+      tags: [lessons]
+      summary: Get a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lesson
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+    patch:
+      operationId: updateLesson
+      tags: [lessons]
+      summary: Update a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+    delete:
+      operationId: deleteLesson
+      tags: [lessons]
+      summary: Delete a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /enrollments:
+    get:
+      operationId: listEnrollments
+      tags: [enrollments]
+      summary: List enrollments for a user
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Enrollments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Enrollment"
+    post:
+      operationId: enrollInCourse
+      tags: [enrollments]
+      summary: Enroll in a course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnrollmentInput"
+      responses:
+        "201":
+          description: Enrolled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+
+  /enrollments/summary:
+    get:
+      operationId: getEnrollmentSummary
+      tags: [enrollments]
+      summary: Get overall enrollment summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnrollmentSummary"
+
+  /progress:
+    get:
+      operationId: getUserProgress
+      tags: [progress]
+      summary: Get progress for a user across all lessons
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Progress records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LessonProgress"
+    post:
+      operationId: markLessonComplete
+      tags: [progress]
+      summary: Mark a lesson as complete
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonProgressInput"
+      responses:
+        "201":
+          description: Progress recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonProgress"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    Course:
+      type: object
+      required: [id, title, description, instructor, level, published, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        instructor:
+          type: string
+        level:
+          type: string
+        thumbnailUrl:
+          type: ["string", "null"]
+        published:
+          type: boolean
+        totalLessons:
+          type: integer
+        totalDurationSeconds:
+          type: integer
+        enrollmentCount:
+          type: integer
+        createdAt:
+          type: string
+
+    CourseDetail:
+      type: object
+      required: [id, title, description, instructor, level, published, modules, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        instructor:
+          type: string
+        level:
+          type: string
+        thumbnailUrl:
+          type: ["string", "null"]
+        published:
+          type: boolean
+        createdAt:
+          type: string
+        modules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModuleWithLessons"
+
+    CourseInput:
+      type: object
+      required: [title, description, instructor, level]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        instructor:
+          type: string
+        level:
+          type: string
+        thumbnailUrl:
+          type: string
+        published:
+          type: boolean
+
+    CourseUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        instructor:
+          type: string
+        level:
+          type: string
+        thumbnailUrl:
+          type: string
+        published:
+          type: boolean
+
+    CourseStats:
+      type: object
+      required: [courseId, enrollmentCount, totalLessons, avgCompletionPercent]
+      properties:
+        courseId:
+          type: integer
+        enrollmentCount:
+          type: integer
+        totalLessons:
+          type: integer
+        avgCompletionPercent:
+          type: number
+
+    Module:
+      type: object
+      required: [id, courseId, title, order]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        title:
+          type: string
+        order:
+          type: integer
+
+    ModuleWithLessons:
+      type: object
+      required: [id, courseId, title, order, lessons]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        title:
+          type: string
+        order:
+          type: integer
+        lessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lesson"
+
+    ModuleInput:
+      type: object
+      required: [courseId, title, order]
+      properties:
+        courseId:
+          type: integer
+        title:
+          type: string
+          minLength: 1
+        order:
+          type: integer
+
+    ModuleUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        order:
+          type: integer
+
+    Lesson:
+      type: object
+      required: [id, moduleId, title, youtubeVideoId, order]
+      properties:
+        id:
+          type: integer
+        moduleId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        youtubeVideoId:
+          type: string
+        durationSeconds:
+          type: ["integer", "null"]
+        order:
+          type: integer
+
+    LessonInput:
+      type: object
+      required: [moduleId, title, youtubeVideoId, order]
+      properties:
+        moduleId:
+          type: integer
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        youtubeVideoId:
+          type: string
+        durationSeconds:
+          type: integer
+        order:
+          type: integer
+
+    LessonUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        youtubeVideoId:
+          type: string
+        durationSeconds:
+          type: integer
+        order:
+          type: integer
+
+    Enrollment:
+      type: object
+      required: [id, userId, courseId, enrolledAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        courseId:
+          type: integer
+        enrolledAt:
+          type: string
+
+    EnrollmentInput:
+      type: object
+      required: [userId, courseId]
+      properties:
+        userId:
+          type: string
+        courseId:
+          type: integer
+
+    EnrollmentSummary:
+      type: object
+      required: [totalEnrollments, totalCourses, totalLessons]
+      properties:
+        totalEnrollments:
+          type: integer
+        totalCourses:
+          type: integer
+        totalLessons:
+          type: integer
+
+    LessonProgress:
+      type: object
+      required: [id, userId, lessonId, completedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        lessonId:
+          type: integer
+        completedAt:
+          type: string
+
+    LessonProgressInput:
+      type: object
+      required: [userId, lessonId]
+      properties:
+        userId:
+          type: string
+        lessonId:
+          type: integer
