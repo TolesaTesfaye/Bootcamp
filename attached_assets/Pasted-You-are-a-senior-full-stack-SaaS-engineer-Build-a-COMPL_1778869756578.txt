@@ -1,0 +1,154 @@
+You are a senior full-stack SaaS engineer.
+
+Build a COMPLETE online coding bootcamp platform, not only an admin dashboard.
+
+The application must include ALL pages, ALL features, and ALL user flows.
+
+Start by generating the entire app architecture first.
+
+Tech Stack:
+
+* Next.js 15
+* React
+* TypeScript
+* Tailwind CSS
+* Shadcn UI
+* Supabase
+* PostgreSQL
+* Stripe
+* YouTube Embed API
+
+MAIN PRODUCT REQUIREMENTS
+
+1. PUBLIC WEBSITE
+   Build these pages:
+
+* Landing page
+* Features page
+* Pricing page
+* About page
+* Contact page
+* Login page
+* Signup page
+
+Landing page sections:
+
+* Hero section
+* Bootcamp benefits
+* Featured courses
+* Testimonials
+* Pricing
+* FAQ
+* Footer
+
+2. STUDENT PLATFORM
+   Build a complete student learning experience.
+
+Student dashboard must include:
+
+* Enrolled courses
+* Continue learning
+* Progress tracking
+* Certificates
+* Notifications
+* Profile settings
+
+Course learning page must include:
+
+* Embedded unlisted YouTube video
+* Sidebar lessons navigation
+* Mark lesson complete
+* Lesson notes
+* Downloads/resources
+* Comments/discussions
+* Next lesson autoplay
+* Watch progress saving
+
+3. CODING PRACTICE SYSTEM
+   Build:
+
+* Monaco code editor
+* Practice challenges
+* Run code button
+* Output console
+* Save code automatically
+* Challenge instructions
+* Submission system
+
+4. ADMIN CMS
+   Build a full admin panel with:
+
+* Course management
+* Lesson management
+* Student management
+* Analytics
+* Revenue dashboard
+* Add/edit YouTube lesson links
+* Upload thumbnails
+* Create bootcamp modules
+
+5. PAYMENT SYSTEM
+   Build:
+
+* Stripe checkout
+* Subscription plans
+* Course purchase system
+* Coupon support
+* Billing page
+
+6. DATABASE
+   Generate complete PostgreSQL schema for:
+
+* users
+* profiles
+* courses
+* modules
+* lessons
+* enrollments
+* lesson_progress
+* comments
+* certificates
+* subscriptions
+* payments
+
+7. UI/UX
+   The entire platform must look premium and modern like:
+
+* Linear
+* Stripe
+* Notion
+* Coursera
+* Udemy modern redesign
+
+Use:
+
+* Glassmorphism
+* Smooth animations
+* Responsive design
+* Dark/light mode
+* Beautiful cards and gradients
+
+8. IMPORTANT DEVELOPMENT RULES
+   DO NOT build only the admin dashboard.
+
+Build the project in this order:
+
+1. Project structure
+2. Database schema
+3. Authentication
+4. Public website
+5. Student dashboard
+6. Course player
+7. Coding editor
+8. Admin CMS
+9. Payments
+10. Deployment
+
+After each step:
+
+* Generate complete code
+* Explain file locations
+* Explain setup instructions
+* Continue automatically to next step
+
+Generate production-ready code only.

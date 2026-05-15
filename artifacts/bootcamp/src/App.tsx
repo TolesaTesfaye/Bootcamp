@@ -9,6 +9,7 @@ import CourseDetail from "@/pages/course-detail";
 import Learn from "@/pages/learn";
 import Admin from "@/pages/admin";
 import AdminCourse from "@/pages/admin-course";
+import Dashboard from "@/pages/dashboard";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,6 +24,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/user" component={Dashboard} />
       <Route path="/courses/:id/learn" component={Learn} />
       <Route path="/courses/:id" component={CourseDetail} />
       <Route path="/admin/courses/:id" component={AdminCourse} />

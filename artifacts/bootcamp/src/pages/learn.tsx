@@ -29,9 +29,10 @@ import {
   Code2,
   MessageSquare,
   Send,
-  Trash2,
+  Notebook,
+  Save,
 } from "lucide-react";
-import { useEffect, useState, lazy, Suspense } from "react";
+import { useEffect, useState, useCallback, lazy, Suspense } from "react";
 
 const MonacoEditor = lazy(() => import("@monaco-editor/react"));
 
@@ -48,7 +49,11 @@ type Lesson = {
   moduleId: number;
 };
 
-type Tab = "video" | "code" | "discussion";
+type Tab = "video" | "code" | "discussion" | "notes";
+
+function getNoteKey(lessonId: number) { return `bootcamp_note_${lessonId}`; }
+function loadNote(lessonId: number) { return localStorage.getItem(getNoteKey(lessonId)) || ""; }
+function saveNote(lessonId: number, text: string) { localStorage.setItem(getNoteKey(lessonId), text); }
 
 export default function Learn() {
   const params = useParams<{ id: string }>();
@@ -64,6 +69,8 @@ export default function Learn() {
   const [userCode, setUserCode] = useState("");
   const [codeOutput, setCodeOutput] = useState<string | null>(null);
   const [commentText, setCommentText] = useState("");
+  const [noteText, setNoteText] = useState("");
+  const [noteSaved, setNoteSaved] = useState(false);
 
   const { data: course, isLoading: courseLoading } = useGetCourse(courseId, {
     query: { enabled: !!courseId, queryKey: getGetCourseQueryKey(courseId) },
@@ -117,7 +124,18 @@ export default function Learn() {
     }
     setCodeOutput(null);
     setActiveTab("video");
+    if (selectedLessonId) {
+      setNoteText(loadNote(selectedLessonId));
+      setNoteSaved(false);
+    }
   }, [selectedLessonId]);
+
+  function handleSaveNote() {
+    if (!selectedLessonId) return;
+    saveNote(selectedLessonId, noteText);
+    setNoteSaved(true);
+    setTimeout(() => setNoteSaved(false), 2000);
+  }
 
   const selectedLesson = allLessons.find((l) => l.id === selectedLessonId);
   const selectedModule = course?.modules?.find((m) => m.id === selectedLesson?.moduleId);
@@ -179,6 +197,7 @@ export default function Learn() {
   const TABS: { id: Tab; label: string; icon: typeof PlayCircle; show: boolean }[] = [
     { id: "video", label: "Lesson", icon: PlayCircle, show: true },
     { id: "code", label: "Code", icon: Code2, show: !!(selectedLesson?.codeExercise) },
+    { id: "notes", label: `Notes${noteText ? " ·" : ""}`, icon: Notebook, show: true },
     { id: "discussion", label: `Discussion${comments?.length ? ` (${comments.length})` : ""}`, icon: MessageSquare, show: true },
   ];
 
@@ -429,6 +448,48 @@ export default function Learn() {
                       )}
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* NOTES TAB */}
+              {activeTab === "notes" && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="font-bold text-lg">My Notes</h2>
+                      <p className="text-sm text-muted-foreground">Personal notes for this lesson — saved locally in your browser.</p>
+                    </div>
+                    <Button
+                      onClick={handleSaveNote}
+                      variant={noteSaved ? "outline" : "default"}
+                      size="sm"
+                      className="gap-2"
+                    >
+                      {noteSaved ? (
+                        <><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Saved!</>
+                      ) : (
+                        <><Save className="h-4 w-4" /> Save Notes</>
+                      )}
+                    </Button>
+                  </div>
+
+                  <textarea
+                    className="w-full rounded-xl border border-input bg-background px-4 py-4 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none font-mono leading-relaxed"
+                    rows={16}
+                    placeholder={`Take notes on "${selectedLesson?.title}"...\n\nYour notes are saved locally and persist across sessions.`}
+                    value={noteText}
+                    onChange={(e) => setNoteText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "s" && (e.metaKey || e.ctrlKey)) {
+                        e.preventDefault();
+                        handleSaveNote();
+                      }
+                    }}
+                  />
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>Tip: Press Cmd+S to save</span>
+                    <span>{noteText.length} characters</span>
+                  </div>
                 </div>
               )}
 
